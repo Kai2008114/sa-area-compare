@@ -15,20 +15,20 @@ Hidden small counts and missing values are never turned into zeros or ranked. Es
 ## What's next
 Trends over time, more states, and letting users choose which measures define "similar".
 
-# Video script (about 2 min 20 s)
+# Video script (under 2 min)
 
 1. 0:00 "Say you want to compare two parts of South Australia for industry. The data is public, but scattered." Show the page title.
-2. 0:20 Pick the first area. "All 74 council areas are here."
-3. 0:40 Pick the second area. Scroll the table. "Each number comes with its rank, so you know if it is big or small."
-4. 1:10 Point at a "no data" or "<5" cell. "Where data is hidden or missing, the page says so and does not rank it."
-5. 1:30 Click a similar area. "This finds places with a comparable profile."
-6. 1:50 Click the CSV button and copy the page address. "Take the result with you."
-7. 2:05 "Plain web files, tested logic, open data with its licences listed."
+2. 0:15 Pick the first area. "All 74 council areas are here."
+3. 0:30 Pick the second area. Scroll the table. "Each number comes with its rank, so you know if it is big or small."
+4. 0:55 Point at a "no data" or "<5" cell. "Where data is hidden or missing, the page says so and does not rank it."
+5. 1:10 Click a similar area. "This finds places with a comparable profile."
+6. 1:30 Click the CSV button and copy the page address. "Take the result with you."
+7. 1:45 "Plain web files, tested logic, open data with its licences listed."
 
 # Before submitting (you)
 
-- [ ] Read the official rules: eligibility, pre-existing work, IP.
+- [x] Read the official rules (checked: students only, age 13+; AI, existing data and IP not addressed).
 - [x] Put your own name in `LICENSE`.
 - [ ] Create the public repository under your own account.
 - [ ] Record the video and upload it to YouTube or Vimeo.
-- [ ] Submit before 21 Dec 2026, 16:00 Sydney time (verify on Devpost).
+- [ ] Submit before 21 Dec 2026, 16:00 Sydney time (15:30 Adelaide).

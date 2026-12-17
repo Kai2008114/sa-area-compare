@@ -15,7 +15,7 @@ Arbiter Hacks V1, General Track.
 
 ## What is new and what is reused
 
-- New for this hackathon: the page, the comparison and ranking logic, the similar-area matching, the CSV export and the tests (`index.html`, `app.mjs`, `compare.mjs`, `style.css`, `tests/`).
+- Code written new for this hackathon, with an AI coding assistant: the page, the comparison and ranking logic, the similar-area matching, the CSV export and the tests (`index.html`, `app.mjs`, `compare.mjs`, `style.css`, `tests/`).
 - Reused: `data/public.json`, the published council-area aggregates from [au-sa-radar](https://au-sa-radar.pages.dev/) by TaiwanCapex / Daedalus Research, unchanged, CC BY 4.0. None of that project's code is used.
 
 ## How similar areas are matched
