@@ -1,6 +1,6 @@
 # SA Area Compare
 
-Compare two South Australian council areas side by side using public data, see where each ranks, and find areas with a similar profile. Static page, no build step, no dependencies, no tracking.
+Compare two South Australian council areas side by side using public data, on a map and in ranks, choose how much each measure matters, find areas with a similar profile, and print a one-page brief. Static page, no build step, no dependencies, no tracking.
 
 Arbiter Hacks V1, General Track. Live demo: https://kai2008114.github.io/sa-area-compare/
 
@@ -15,12 +15,13 @@ Arbiter Hacks V1, General Track. Live demo: https://kai2008114.github.io/sa-area
 
 ## What is new and what is reused
 
-- Code written new for this hackathon, with an AI coding assistant: the page, the comparison and ranking logic, the similar-area matching, the profile chart, the difference summary, the CSV export and the tests (`index.html`, `app.mjs`, `compare.mjs`, `style.css`, `tests/`).
+- Code written new for this hackathon, with an AI coding assistant: the page, the comparison and ranking logic, the similar-area matching with adjustable weights and presets, the map, the printable brief, the profile chart, the difference summary, the CSV export and the tests (`index.html`, `app.mjs`, `compare.mjs`, `style.css`, `tests/`).
 - Reused: `data/public.json`, the published council-area aggregates from [au-sa-radar](https://au-sa-radar.pages.dev/) by TaiwanCapex / Daedalus Research, unchanged, CC BY 4.0. None of that project's code is used.
+- Reused: council boundaries from Data.SA, simplified into `data/boundaries.json` (see `DATA-LICENSE.md`).
 
 ## How similar areas are matched
 
-Six measures (residents, land area, EPA licences, mine sites, employment-zoned hectares, unemployment rate) are standardised across areas; counts are log-scaled first. Distance is the root mean square difference over the measures both areas have, and at least four must be shared.
+Seven measures (residents, land area, EPA licences, mine sites, employment-zoned hectares, unemployment rate, estimated federal contract notices) are standardised across areas; counts are log-scaled first. Distance is the weighted root mean square difference over the measures both areas have. At least four must be shared, or all switched-on measures if fewer than four are on. A measure weighted 2x or more must also exist for a matching area whenever the chosen area has it. Presets are starting points we chose, not validated industry models.
 
 ## Limits
 

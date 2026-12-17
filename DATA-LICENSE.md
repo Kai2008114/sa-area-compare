@@ -21,6 +21,10 @@ CC BY 4.0 above covers this project's compilation only. It does not replace the 
 
 The source data was filtered, matched and aggregated.
 
+## Map outlines
+
+`data/boundaries.json`: Local Government Areas, Government of South Australia, https://data.sa.gov.au/data/dataset/local-government-areas. The licence file inside the download states CC BY 3.0 AU, https://creativecommons.org/licenses/by/3.0/au/ (the catalogue page shows CC BY 4.0). Changes: projected, simplified, small islands removed. Not for measurement.
+
 ## Dataset pages
 
 - https://data.sa.gov.au/data/dataset/local-government-areas

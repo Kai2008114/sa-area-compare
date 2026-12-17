@@ -20,6 +20,15 @@ export const PROFILE = [
   { key: "mine_sites", label: "Mine sites", log: true },
   { key: "employment_zone_ha_2026", label: "Employment land", log: true },
   { key: "unemployment_rate_pct_jun2026", label: "Unemployment", log: false },
+  { key: "austender_notices_est", label: "Federal contracts", log: true },
+];
+
+// Weights follow the order of PROFILE: how much each measure counts when matching.
+export const PRESETS = [
+  { id: "balanced", label: "Balanced", weights: [1, 1, 1, 1, 1, 1, 1] },
+  { id: "industrial", label: "Industrial site", weights: [0.5, 0.5, 3, 1, 3, 0.5, 0.5] },
+  { id: "workforce", label: "Workforce", weights: [3, 0.5, 0.5, 0.5, 1, 3, 0.5] },
+  { id: "federal", label: "Federal contracting", weights: [0.5, 0.5, 2, 2, 0.5, 0.5, 3] },
 ];
 
 // Suppressed small cells ("<5") and missing values are never treated as numbers.
@@ -58,23 +67,33 @@ export function profile(areas) {
   return new Map(areas.map(a => [a.lga, columns.map(c => c(a))]));
 }
 
-export function distance(x, y) {
+// Weighted root mean square difference. A measure with weight 0 is ignored.
+export function distance(x, y, weights) {
   let sum = 0;
+  let total = 0;
   let used = 0;
   x.forEach((v, i) => {
-    if (v === null || y[i] === null) return;
-    sum += (v - y[i]) ** 2;
+    const w = weights ? weights[i] : 1;
+    if (!w || v === null || y[i] === null) return;
+    sum += w * (v - y[i]) ** 2;
+    total += w;
     used += 1;
   });
-  return { used, distance: used ? Math.sqrt(sum / used) : Infinity };
+  return { used, distance: used ? Math.sqrt(sum / total) : Infinity };
 }
 
-export function similar(areas, target, n = 3) {
+// Matches need at least four shared measures, or all of them when fewer are switched on.
+export const needed = weights => Math.max(1, Math.min(4, weights ? weights.filter(w => w > 0).length : 4));
+
+export function similar(areas, target, n = 3, weights) {
   const z = profile(areas);
+  const min = needed(weights);
+  // A measure the user turned up (2x or more) must exist on both sides, if the target has it.
+  const must = (weights ?? []).flatMap((w, i) => (w >= 2 && z.get(target.lga)[i] !== null ? [i] : []));
   return areas
-    .filter(a => a.lga !== target.lga)
-    .map(a => ({ lga: a.lga, ...distance(z.get(target.lga), z.get(a.lga)) }))
-    .filter(r => r.used >= 4) // too little shared data is not a match
+    .filter(a => a.lga !== target.lga && must.every(i => z.get(a.lga)[i] !== null))
+    .map(a => ({ lga: a.lga, ...distance(z.get(target.lga), z.get(a.lga), weights) }))
+    .filter(r => r.used >= min) // too little shared data is not a match
     .sort((x, y) => x.distance - y.distance || x.lga.localeCompare(y.lga))
     .slice(0, n);
 }

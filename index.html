@@ -12,6 +12,7 @@
   <h1>SA Area Compare</h1>
   <p>Put two South Australian council areas side by side: industry licences, mines, pollutant reporting, federal procurement, jobs and land. Built from public data.</p>
   <p id="error" role="alert"></p>
+  <p id="brief-head" class="print"></p>
 
   <div class="pick">
     <label>First area <select id="a"></select></label>
@@ -20,8 +21,16 @@
 
   <p id="summary" aria-live="polite"></p>
 
+  <div id="map"></div>
+
   <h2>How alike are they?</h2>
-  <p class="key"><span class="k1"></span><span id="k1"></span> <span class="k2"></span><span id="k2"></span> <span class="k0"></span>all other areas (click one to compare)</p>
+  <div class="controls">
+    <p>Choose what matters to you. The chart, the distance, the similar areas and the map update as you move a slider.</p>
+    <p id="presets"></p>
+    <div id="weights"></div>
+  </div>
+  <p id="brief-weights" class="print"></p>
+  <p class="key"><span class="k1"></span><span id="k1"></span> <span class="k2"></span><span id="k2"></span> <span class="k0"></span>all other areas<span class="hint"> (click one to compare)</span></p>
   <div id="chart"></div>
   <p id="dist"></p>
 
@@ -30,22 +39,25 @@
     <thead><tr><th scope="col">Measure</th><th scope="col" id="ha"></th><th scope="col" id="hb"></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <p><button type="button" id="csv">Download this comparison (CSV)</button></p>
+  <p class="actions"><button type="button" id="csv">Download this comparison (CSV)</button> <button type="button" id="print">Print one-page brief (PDF)</button></p>
+  <p id="brief-sim" class="print"></p>
 
   <h2 id="simh">Similar areas</h2>
+  <p id="simnote"></p>
   <ul id="sim"></ul>
 
-  <h2>How to read this</h2>
+  <h2 class="notes">How to read this</h2>
   <ul>
     <li>Rank 1 is the highest number among areas with data. A high rank is not good or bad by itself.</li>
     <li>"&lt;5" is a small count hidden to protect organisations. "no data" means the source does not cover the area. Neither is ranked.</li>
     <li>Contract notices are estimated from supplier postcodes, not from where the work happens.</li>
-    <li>Similar areas are matched on residents, land area, licences, mines, employment-zoned land and unemployment. It is a screening aid, not a finding.</li>
+    <li>Similar areas are matched on residents, land area, licences, mines, employment-zoned land, unemployment and federal contract notices, weighted as you set them. It is a screening aid, not a finding.</li>
     <li>Pollutant reporting figures are from 2014/15.</li>
   </ul>
 
+  <p id="brief-check" class="print"></p>
   <footer>
-    <p>Data: South Australian and Commonwealth open data (Data.SA, AusTender, ABR, ASIC, DEWR, ABS), aggregated by the <a href="https://au-sa-radar.pages.dev/">au-sa-radar open data project</a>, CC BY 4.0. Sources and licences: <a href="DATA-LICENSE.md">DATA-LICENSE.md</a>.</p>
+    <p>Data: South Australian and Commonwealth open data (Data.SA, AusTender, ABR, ASIC, DEWR, ABS), aggregated by the <a href="https://au-sa-radar.pages.dev/">au-sa-radar open data project</a>, CC BY 4.0. Boundaries: Government of South Australia, Local Government Areas, CC BY 3.0 AU, simplified. Sources and licences: <a href="DATA-LICENSE.md">DATA-LICENSE.md</a>.</p>
   </footer>
 </main>
 <script type="module" src="app.mjs"></script>
