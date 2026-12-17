@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SA Area Compare</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>SA Area Compare</h1>
+  <p>Put two South Australian council areas side by side: industry licences, mines, pollutant reporting, federal procurement, jobs and land. Built from public data.</p>
+  <p id="error" role="alert"></p>
+
+  <div class="pick">
+    <label>First area <select id="a"></select></label>
+    <label>Second area <select id="b"></select></label>
+  </div>
+
+  <table>
+    <thead><tr><th scope="col">Measure</th><th scope="col" id="ha"></th><th scope="col" id="hb"></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p><button type="button" id="csv">Download this comparison (CSV)</button></p>
+
+  <h2 id="simh">Similar areas</h2>
+  <ul id="sim"></ul>
+
+  <h2>How to read this</h2>
+  <ul>
+    <li>Rank 1 is the highest number among areas with data. A high rank is not good or bad by itself.</li>
+    <li>"&lt;5" is a small count hidden to protect organisations. "no data" means the source does not cover the area. Neither is ranked.</li>
+    <li>Contract notices are estimated from supplier postcodes, not from where the work happens.</li>
+    <li>Similar areas are matched on residents, land area, licences, mines, employment-zoned land and unemployment. It is a screening aid, not a finding.</li>
+    <li>Pollutant reporting figures are from 2014/15.</li>
+  </ul>
+
+  <footer>
+    <p>Aggregates compiled by <a href="https://au-sa-radar.pages.dev/">TaiwanCapex / Daedalus Research</a> (CC BY 4.0) from Data.SA, AusTender, ABR, ASIC, DEWR and ABS open data.
+    Full source list and licences: <a href="DATA-LICENSE.md">DATA-LICENSE.md</a>.</p>
+  </footer>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

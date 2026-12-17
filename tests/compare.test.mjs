@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { METRICS, num, rank, compare, similar, toCsv } from "../compare.mjs";
+
+const { lgas } = JSON.parse(readFileSync(new URL("../data/public.json", import.meta.url), "utf8"));
+
+test("suppressed and missing values are not numbers", () => {
+  for (const v of ["<5", null, undefined, NaN]) assert.equal(num(v), null);
+  assert.equal(num(0), 0);
+});
+
+test("rank ignores suppressed values and shares ties", () => {
+  const areas = [{ x: 9 }, { x: 4 }, { x: 4 }, { x: "<5" }, { x: null }];
+  assert.deepEqual(rank(areas, areas[1], "x"), { rank: 2, of: 3 });
+  assert.deepEqual(rank(areas, areas[2], "x"), { rank: 2, of: 3 });
+  assert.equal(rank(areas, areas[3], "x"), null);
+});
+
+test("every metric key exists in the published data", () => {
+  for (const { key } of METRICS) assert.ok(key in lgas[0], key);
+  assert.equal(compare(lgas, lgas[0], lgas[1]).length, METRICS.length);
+});
+
+test("similar areas: every area gets a sorted list without itself", () => {
+  for (const a of lgas) {
+    const found = similar(lgas, a);
+    assert.ok(found.length > 0, a.lga);
+    assert.ok(found.every(f => f.lga !== a.lga && Number.isFinite(f.distance)));
+    assert.deepEqual(found, [...found].sort((x, y) => x.distance - y.distance));
+  }
+});
+
+test("CSV quotes cells and leaves missing values empty", () => {
+  const csv = toCsv([{ label: 'a "b", c', a: null, rankA: null, b: 1, rankB: { rank: 1, of: 2 } }], "A", "B");
+  assert.equal(csv.split("\r\n")[1], '"a ""b"", c","","","1","1 of 2"');
+});
