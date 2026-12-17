@@ -1,4 +1,4 @@
-import { compare, similar, toCsv } from "./compare.mjs";
+import { PROFILE, compare, similar, profile, distance, biggestGaps, toCsv } from "./compare.mjs";
 
 const $ = s => document.querySelector(s);
 const fmt = v => (v === null || v === undefined ? "no data" : typeof v === "number" ? v.toLocaleString("en-AU") : v);
@@ -26,6 +26,40 @@ function cell(value, r, label) {
   return td;
 }
 
+const SVG = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, text) {
+  const e = document.createElementNS(SVG, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// One strip per profile measure: every area as a faint dot, the two chosen areas on top.
+function chart(z, a, b, choose) {
+  const x = v => 150 + ((Math.max(-3, Math.min(3, v)) + 3) / 6) * 440;
+  const root = svg("svg", { viewBox: "0 0 600 280", role: "img", "aria-label": "Where each area sits on the six matching measures" });
+  root.append(svg("text", { x: x(0), y: 14, "text-anchor": "middle" }, "average area"));
+  root.append(svg("text", { x: 150, y: 14 }, "lower"), svg("text", { x: 590, y: 14, "text-anchor": "end" }, "higher"));
+  root.append(svg("line", { x1: x(0), x2: x(0), y1: 20, y2: 272, class: "mid" }));
+  PROFILE.forEach((m, i) => {
+    const y = 40 + i * 42;
+    root.append(svg("text", { x: 0, y: y + 4 }, m.label), svg("line", { x1: 150, x2: 590, y1: y, y2: y, class: "axis" }));
+    for (const [name, values] of z) {
+      if (values[i] === null) continue;
+      const dot = svg("circle", { cx: x(values[i]), cy: y, r: 6, class: "all" });
+      dot.append(svg("title", {}, `${title(name)} (click to compare)`));
+      dot.addEventListener("click", () => choose(name));
+      root.append(dot);
+    }
+    const va = z.get(a)[i];
+    const vb = z.get(b)[i];
+    if (va !== null && vb !== null) root.append(svg("line", { x1: x(va), x2: x(vb), y1: y, y2: y, class: "gap" }));
+    if (va !== null) root.append(svg("circle", { cx: x(va), cy: y, r: 9, class: "first" }));
+    if (vb !== null) root.append(svg("rect", { x: x(vb) - 7, y: y - 7, width: 14, height: 14, class: "second" }));
+  });
+  return root;
+}
+
 async function main() {
   const res = await fetch("data/public.json");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -33,6 +67,7 @@ async function main() {
   const byName = new Map(lgas.map(a => [a.lga, a]));
   const selects = [$("#a"), $("#b")];
   const sorted = [...byName.keys()].sort();
+  const z = profile(lgas);
   for (const s of selects) s.append(...sorted.map(n => new Option(title(n), n)));
 
   const q = new URLSearchParams(location.search);
@@ -56,6 +91,20 @@ async function main() {
         return tr;
       }),
     );
+    $("#chart").replaceChildren(
+      chart(z, a.lga, b.lga, name => {
+        selects[1].value = name;
+        render();
+      }),
+    );
+    $("#k1").textContent = names[0];
+    $("#k2").textContent = names[1];
+    const d = distance(z.get(a.lga), z.get(b.lga));
+    $("#dist").textContent = d.used >= 4 ? `Profile distance ${d.distance.toFixed(2)} over ${d.used} measures (0 means identical).` : "Too little shared data to measure distance.";
+    const gaps = biggestGaps(current.rows);
+    $("#summary").textContent = gaps.length
+      ? `Biggest differences: ${gaps.map(g => `${g.label} (${fmt(g.a)} vs ${fmt(g.b)})`).join(" and ")}.`
+      : "No ranked differences between these two areas.";
     $("#simh").textContent = `Areas most like ${names[0]}`;
     $("#sim").replaceChildren(
       ...similar(lgas, a).map(s => {

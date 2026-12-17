@@ -18,6 +18,14 @@
     <label>Second area <select id="b"></select></label>
   </div>
 
+  <p id="summary" aria-live="polite"></p>
+
+  <h2>How alike are they?</h2>
+  <p class="key"><span class="k1"></span><span id="k1"></span> <span class="k2"></span><span id="k2"></span> <span class="k0"></span>all other areas (click one to compare)</p>
+  <div id="chart"></div>
+  <p id="dist"></p>
+
+  <h2>Side by side</h2>
   <table>
     <thead><tr><th scope="col">Measure</th><th scope="col" id="ha"></th><th scope="col" id="hb"></th></tr></thead>
     <tbody id="rows"></tbody>
@@ -37,7 +45,7 @@
   </ul>
 
   <footer>
-    <p>Data source: <a href="https://au-sa-radar.pages.dev/">au-sa-radar, TaiwanCapex / Daedalus Research</a>, CC BY 4.0. Upstream open data and licences: <a href="DATA-LICENSE.md">DATA-LICENSE.md</a>.</p>
+    <p>Data: South Australian and Commonwealth open data (Data.SA, AusTender, ABR, ASIC, DEWR, ABS), aggregated by the <a href="https://au-sa-radar.pages.dev/">au-sa-radar open data project</a>, CC BY 4.0. Sources and licences: <a href="DATA-LICENSE.md">DATA-LICENSE.md</a>.</p>
   </footer>
 </main>
 <script type="module" src="app.mjs"></script>

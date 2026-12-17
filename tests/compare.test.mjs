@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { METRICS, num, rank, compare, similar, toCsv } from "../compare.mjs";
+import { METRICS, num, rank, compare, similar, profile, distance, biggestGaps, toCsv } from "../compare.mjs";
 
 const { lgas } = JSON.parse(readFileSync(new URL("../data/public.json", import.meta.url), "utf8"));
 
@@ -34,4 +34,20 @@ test("similar areas: every area gets a sorted list without itself", () => {
 test("CSV quotes cells and leaves missing values empty", () => {
   const csv = toCsv([{ label: 'a "b", c', a: null, rankA: null, b: 1, rankB: { rank: 1, of: 2 } }], "A", "B");
   assert.equal(csv.split("\r\n")[1], '"a ""b"", c","","","1","1 of 2"');
+});
+
+test("profile scores are standardised and distance to itself is zero", () => {
+  const z = profile(lgas);
+  for (let i = 0; i < 6; i++) {
+    const xs = [...z.values()].map(v => v[i]).filter(v => v !== null);
+    assert.ok(Math.abs(xs.reduce((s, x) => s + x, 0) / xs.length) < 1e-9);
+  }
+  const first = z.get(lgas[0].lga);
+  assert.equal(distance(first, first).distance, 0);
+});
+
+test("biggest gaps skips unranked and equal rows", () => {
+  const row = (label, x, y) => ({ label, rankA: x && { rank: x, of: 10 }, rankB: y && { rank: y, of: 10 } });
+  const found = biggestGaps([row("same", 2, 2), row("hidden", 1, null), row("small", 1, 2), row("large", 1, 10)]);
+  assert.deepEqual(found.map(f => f.label), ["large", "small"]);
 });

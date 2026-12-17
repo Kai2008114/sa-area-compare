@@ -5,21 +5,21 @@ export const METRICS = [
   { key: "epa_licences_per_10k_residents", label: "Licences per 10,000 residents" },
   { key: "epa_licences_per_1000km2", label: "Licences per 1,000 km²" },
   { key: "mine_sites", label: "Mine and quarry sites" },
-  { key: "npi_facilities_2014_15", label: "Pollutant-reporting facilities (2014/15)" },
   { key: "austender_notices_est", label: "Federal contract notices (estimate)" },
   { key: "erp_2025", label: "Residents (2025)" },
   { key: "unemployment_rate_pct_jun2026", label: "Unemployment % (Jun 2026)" },
   { key: "employment_zone_ha_2026", label: "Employment-zoned land (ha)" },
+  { key: "npi_facilities_2014_15", label: "Pollutant reporting sites (older data, 2014/15)" },
 ];
 
 // Profile used to find similar areas. Counts are skewed, so they are log-scaled.
-const PROFILE = [
-  ["erp_2025", true],
-  ["area_km2", true],
-  ["epa_licences", true],
-  ["mine_sites", true],
-  ["employment_zone_ha_2026", true],
-  ["unemployment_rate_pct_jun2026", false],
+export const PROFILE = [
+  { key: "erp_2025", label: "Residents", log: true },
+  { key: "area_km2", label: "Land area", log: true },
+  { key: "epa_licences", label: "EPA licences", log: true },
+  { key: "mine_sites", label: "Mine sites", log: true },
+  { key: "employment_zone_ha_2026", label: "Employment land", log: true },
+  { key: "unemployment_rate_pct_jun2026", label: "Unemployment", log: false },
 ];
 
 // Suppressed small cells ("<5") and missing values are never treated as numbers.
@@ -43,8 +43,9 @@ export function compare(areas, a, b) {
   }));
 }
 
-export function similar(areas, target, n = 3) {
-  const columns = PROFILE.map(([key, log]) => {
+// Standard score of every area on every profile measure; null where data is missing.
+export function profile(areas) {
+  const columns = PROFILE.map(({ key, log }) => {
     const f = a => {
       const v = num(a[key]);
       return v === null ? null : log ? Math.log1p(v) : v;
@@ -54,22 +55,37 @@ export function similar(areas, target, n = 3) {
     const sd = Math.sqrt(xs.reduce((s, x) => s + (x - mean) ** 2, 0) / xs.length) || 1;
     return a => (f(a) === null ? null : (f(a) - mean) / sd);
   });
-  const t = columns.map(c => c(target));
+  return new Map(areas.map(a => [a.lga, columns.map(c => c(a))]));
+}
+
+export function distance(x, y) {
+  let sum = 0;
+  let used = 0;
+  x.forEach((v, i) => {
+    if (v === null || y[i] === null) return;
+    sum += (v - y[i]) ** 2;
+    used += 1;
+  });
+  return { used, distance: used ? Math.sqrt(sum / used) : Infinity };
+}
+
+export function similar(areas, target, n = 3) {
+  const z = profile(areas);
   return areas
     .filter(a => a.lga !== target.lga)
-    .map(a => {
-      let sum = 0;
-      let used = 0;
-      columns.forEach((c, i) => {
-        const x = c(a);
-        if (x === null || t[i] === null) return;
-        sum += (x - t[i]) ** 2;
-        used += 1;
-      });
-      return { lga: a.lga, used, distance: used ? Math.sqrt(sum / used) : Infinity };
-    })
+    .map(a => ({ lga: a.lga, ...distance(z.get(target.lga), z.get(a.lga)) }))
     .filter(r => r.used >= 4) // too little shared data is not a match
     .sort((x, y) => x.distance - y.distance || x.lga.localeCompare(y.lga))
+    .slice(0, n);
+}
+
+// The measures where the two areas sit furthest apart in the statewide ranking.
+export function biggestGaps(rows, n = 2) {
+  const place = r => (r.of > 1 ? (r.rank - 1) / (r.of - 1) : 0);
+  return rows
+    .filter(r => r.rankA && r.rankB && r.rankA.rank !== r.rankB.rank)
+    .map(r => ({ ...r, gap: Math.abs(place(r.rankA) - place(r.rankB)) }))
+    .sort((x, y) => y.gap - x.gap)
     .slice(0, n);
 }
 

@@ -28,3 +28,16 @@ footer { margin-top: 32px; font-size: .85rem; color: var(--muted); }
   td { border: 0; }
   td::before { content: attr(data-label); display: block; font-size: .8rem; color: var(--muted); }
 }
+#summary { font-size: 1.1rem; font-weight: 600; }
+#chart svg { width: 100%; height: auto; background: #fff; padding: 8px; }
+#chart text { font-size: 13px; fill: var(--muted); }
+.axis, .mid { stroke: var(--line); }
+.mid { stroke-dasharray: 4 4; }
+.all { fill: #8b9a93; opacity: .28; cursor: pointer; }
+.gap { stroke: var(--ink); stroke-width: 2; }
+.first { fill: var(--accent); }
+.second { fill: #c2620a; }
+.key span[class] { display: inline-block; width: 11px; height: 11px; margin: 0 6px 0 10px; }
+.k1 { background: var(--accent); border-radius: 50%; }
+.k2 { background: #c2620a; }
+.k0 { background: #c3ccc8; border-radius: 50%; }
