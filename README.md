@@ -2,7 +2,7 @@
 
 Compare two South Australian council areas side by side using public data, see where each ranks, and find areas with a similar profile. Static page, no build step, no dependencies, no tracking.
 
-Arbiter Hacks V1, General Track.
+Arbiter Hacks V1, General Track. Live demo: https://kai2008114.github.io/sa-area-compare/
 
 ## Run
 
