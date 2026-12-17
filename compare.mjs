@@ -31,6 +31,22 @@ export const PRESETS = [
   { id: "federal", label: "Federal contracting", weights: [0.5, 0.5, 2, 2, 0.5, 0.5, 3] },
 ];
 
+// Weights in a shared link: nothing for the default, a preset name, or seven numbers.
+export function weightsToQuery(weights) {
+  const preset = PRESETS.find(p => p.weights.every((w, i) => w === weights[i]));
+  if (!preset) return { w: weights.join("-") };
+  return preset.id === PRESETS[0].id ? {} : { preset: preset.id };
+}
+
+// Anything unrecognised falls back to the default weights.
+export function weightsFromQuery(query) {
+  const custom = (query.get("w") ?? "").split("-");
+  const valid = s => /^(0|0\.5|1|1\.5|2|2\.5|3)$/.test(s);
+  if (custom.length === PROFILE.length && custom.every(valid)) return custom.map(Number);
+  const preset = PRESETS.find(p => p.id === query.get("preset")) ?? PRESETS[0];
+  return [...preset.weights];
+}
+
 // Suppressed small cells ("<5") and missing values are never treated as numbers.
 export const num = v => (typeof v === "number" && Number.isFinite(v) ? v : null);
 

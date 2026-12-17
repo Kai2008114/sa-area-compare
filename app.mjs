@@ -1,4 +1,4 @@
-import { PROFILE, PRESETS, needed, compare, similar, profile, distance, biggestGaps, toCsv } from "./compare.mjs";
+import { PROFILE, PRESETS, weightsToQuery, weightsFromQuery, needed, compare, similar, profile, distance, biggestGaps, toCsv } from "./compare.mjs";
 
 const $ = s => document.querySelector(s);
 const fmt = v => (v === null || v === undefined ? "no data" : typeof v === "number" ? v.toLocaleString("en-AU") : v);
@@ -113,7 +113,7 @@ async function main() {
   selects[0].value = byName.has(q.get("a")) ? q.get("a") : sorted[0];
   selects[1].value = byName.has(q.get("b")) ? q.get("b") : similar(lgas, byName.get(selects[0].value), 1)[0].lga;
 
-  let weights = [...PRESETS[0].weights];
+  let weights = weightsFromQuery(q);
   const choose = name => {
     selects[1].value = name;
     render();
@@ -154,7 +154,7 @@ async function main() {
     const [a, b] = selects.map(s => byName.get(s.value));
     const names = [title(a.lga), title(b.lga)];
     current = { rows: compare(lgas, a, b), names };
-    history.replaceState(null, "", `?${new URLSearchParams({ a: a.lga, b: b.lga })}`);
+    history.replaceState(null, "", `?${new URLSearchParams({ a: a.lga, b: b.lga, ...weightsToQuery(weights) })}`);
     $("#ha").textContent = names[0];
     $("#hb").textContent = names[1];
     $("#rows").replaceChildren(
@@ -217,6 +217,16 @@ async function main() {
     URL.revokeObjectURL(url);
   });
   $("#print").addEventListener("click", () => window.print());
+  $("#link").addEventListener("click", async e => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      btn.textContent = "Copied!";
+    } catch {
+      btn.textContent = "Copy the address bar";
+    }
+    setTimeout(() => (btn.textContent = "Copy link"), 2000);
+  });
   render();
 }
 

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { METRICS, PROFILE, PRESETS, needed, num, rank, compare, similar, profile, distance, biggestGaps, toCsv } from "../compare.mjs";
+import { METRICS, PROFILE, PRESETS, weightsToQuery, weightsFromQuery, needed, num, rank, compare, similar, profile, distance, biggestGaps, toCsv } from "../compare.mjs";
 
 const { lgas } = JSON.parse(readFileSync(new URL("../data/public.json", import.meta.url), "utf8"));
 
@@ -81,4 +81,14 @@ test("a measure turned up must exist on the matching area", () => {
 test("every area has a boundary outline", () => {
   const shapes = JSON.parse(readFileSync(new URL("../data/boundaries.json", import.meta.url), "utf8"));
   for (const a of lgas) assert.ok(shapes[a.lga]?.startsWith("M"), a.lga);
+});
+
+test("weights survive a shared link and bad input falls back", () => {
+  const trip = w => weightsFromQuery(new URLSearchParams(weightsToQuery(w)));
+  for (const p of PRESETS) assert.deepEqual(trip(p.weights), p.weights);
+  const custom = [0, 0.5, 1, 1.5, 2, 2.5, 3];
+  assert.deepEqual(trip(custom), custom);
+  assert.deepEqual(weightsToQuery(PRESETS[0].weights), {});
+  for (const bad of ["w=1-2", "w=9-9-9-9-9-9-9", "w=------", "preset=nope"])
+    assert.deepEqual(weightsFromQuery(new URLSearchParams(bad)), PRESETS[0].weights, bad);
 });
